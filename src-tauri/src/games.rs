@@ -60,7 +60,10 @@ fn setting(db: &Db, name: &str) -> Option<String> {
 }
 
 fn default_root(app: &AppHandle) -> Result<PathBuf, String> {
-    Ok(app.path().document_dir().map_err(e)?.join("Trayload").join("Games"))
+    match app.path().document_dir() {
+        Ok(documents) => Ok(documents.join("Trayload/Games")),
+        Err(_) => Ok(app.path().app_local_data_dir().map_err(e)?.join("Games")),
+    }
 }
 
 pub fn games_root(app: &AppHandle, db: &Db) -> Result<PathBuf, String> {
@@ -82,9 +85,7 @@ pub fn scan_folders(app: &AppHandle, db: &Db) -> Result<Vec<String>, String> {
 }
 
 fn inside(path: &Path, folder: &Path) -> bool {
-    let k = key(path);
-    let f = key(folder);
-    k.starts_with(&format!("{}\\", f.trim_end_matches('\\')))
+    path != folder && path.starts_with(folder)
 }
 
 /// Games from outside Trayload's folders are copied in. Games already inside a scanned folder stay put.
@@ -632,8 +633,7 @@ pub struct DeleteSummary {
 /// Removes a game's own folder once it is empty. Never the console folder or the games folder.
 fn tidy_parent(f: &Path, root: &Path) {
     if let Some(parent) = f.parent() {
-        let rel = key(parent).strip_prefix(&format!("{}\\", key(root))).map(|r| r.to_string());
-        if rel.map(|r| r.contains('\\')).unwrap_or(false) {
+        if parent.strip_prefix(root).is_ok_and(|rel| rel.components().count() >= 2) {
             let _ = fs::remove_dir(parent);
         }
     }
@@ -1234,9 +1234,11 @@ mod tests {
 
     #[test]
     fn only_outside_files_are_copied() {
-        let folders = vec!["C:\\Users\\me\\Documents\\Trayload\\Games".to_string()];
-        assert!(!should_copy(Path::new("C:\\Users\\me\\Documents\\Trayload\\Games\\GBA\\x.gba"), &folders));
-        assert!(should_copy(Path::new("C:\\Users\\me\\Downloads\\x.gba"), &folders));
-        assert!(should_copy(Path::new("C:\\Users\\me\\Documents\\Trayload\\Games2\\x.gba"), &folders));
+        let folders = vec!["/home/me/Games".to_string()];
+        assert!(!should_copy(Path::new("/home/me/Games/GBA/x.gba"), &folders));
+        assert!(should_copy(Path::new("/home/me/Downloads/x.gba"), &folders));
+        assert!(should_copy(Path::new("/home/me/Games2/x.gba"), &folders));
+        assert!(should_copy(Path::new("/home/me/games/GBA/x.gba"), &folders));
+        assert_ne!(key(Path::new("/home/me/Games/x.gba")), key(Path::new("/home/me/Games/X.gba")));
     }
 }

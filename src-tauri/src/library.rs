@@ -338,7 +338,7 @@ fn sniff(path: &Path, ext: &str, cands: &[String]) -> Option<String> {
 // ---------- file collection ----------
 
 pub(crate) fn key(p: &Path) -> String {
-    p.to_string_lossy().to_lowercase().replace('/', "\\")
+    p.to_string_lossy().into_owned()
 }
 
 fn walk(p: &Path, out: &mut Vec<PathBuf>, depth: usize) {

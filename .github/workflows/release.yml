@@ -32,7 +32,7 @@ jobs:
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev patchelf xvfb xauth dbus-x11
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev patchelf xvfb xauth dbus-x11 gstreamer1.0-plugins-base gstreamer1.0-plugins-good
       - run: npm ci
       - run: npm run build
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
@@ -42,13 +42,15 @@ jobs:
         run: |
           sudo apt-get install -y ./src-tauri/target/release/bundle/deb/*.deb
           export XDG_DATA_HOME="$RUNNER_TEMP/trayload-data"
-          mkdir -p "$XDG_DATA_HOME"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/trayload-config"
+          mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME"
           set +e
           timeout 20s xvfb-run -a dbus-run-session -- trayload
           status=$?
           set -e
           test "$status" = 124
           test -s "$XDG_DATA_HOME/com.loxianthepeak.trayload.linux/library.db"
+          test -d "$XDG_DATA_HOME/com.loxianthepeak.trayload.linux/Games"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x86-64

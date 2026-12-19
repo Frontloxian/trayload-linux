@@ -8,8 +8,8 @@ Trayload is not an emulator and does not supply games, BIOS, firmware or keys.
 
 Get the package from [GitHub Releases](https://github.com/Frontloxian/trayload-linux/releases/latest):
 
-- **Debian/Ubuntu:** run `sudo apt install ./Trayload_1.5.0_amd64.deb`, then open **Trayload** from your applications menu. Packages are built on Ubuntu 24.04; older distributions may not have compatible system libraries.
-- **AppImage:** make the downloaded file executable (`chmod +x ./Trayload_1.5.0_amd64.AppImage`) and run it. AppImages generally need FUSE 2 (`libfuse2t64` on Ubuntu 24.04). When FUSE is unavailable, the launcher AppImage also supports `--appimage-extract-and-run`. Emulator AppImages may have their own system requirements.
+- **Debian/Ubuntu:** run `sudo apt install ./Trayload_1.5.1_amd64.deb`, then open **Trayload** from your applications menu. Packages are built on Ubuntu 24.04; older distributions may not have compatible system libraries.
+- **AppImage:** make the downloaded file executable (`chmod +x ./Trayload_1.5.1_amd64.AppImage`) and run it. AppImages generally need FUSE 2 (`libfuse2t64` on Ubuntu 24.04). When FUSE is unavailable, the launcher AppImage also supports `--appimage-extract-and-run`. Emulator AppImages may have their own system requirements.
 
 To update the launcher, download the new package from Releases. There is no in-app launcher updater on Linux. Emulator update checks and optional online catalog updates are separate.
 
@@ -21,7 +21,7 @@ To update the launcher, download the new package from Releases. There is no in-a
 
 The managed catalog includes mGBA, RMG, Azahar, Cemu, DuckStation, PCSX2, RPCS3, PPSSPP, Vita3K, Flycast and xemu. Other entries use locally installed executables. The arcade entry does not launch individual games yet. Compatibility varies by emulator, game and GPU driver.
 
-App data is separate from the Windows edition: `$XDG_DATA_HOME/com.loxianthepeak.trayload.linux` (normally `~/.local/share/com.loxianthepeak.trayload.linux`). Linux emulators usually keep their own data elsewhere. Trayload's setup checklist does not detect those files, and library backup does not include native emulator data folders. Back up those folders separately. The screenshot gallery only scans Trayload-managed emulator folders.
+If no Documents folder is configured, the default Games folder lives in Trayload’s data directory. App data is separate from the Windows edition: `$XDG_DATA_HOME/com.loxianthepeak.trayload.linux` (normally `~/.local/share/com.loxianthepeak.trayload.linux`). Linux emulators usually keep their own data elsewhere. Trayload's setup checklist does not detect those files, and library backup does not include native emulator data folders. Back up those folders separately. The screenshot gallery only scans Trayload-managed emulator folders.
 
 ## Build from source
 

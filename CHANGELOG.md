@@ -1,6 +1,12 @@
 # Changelog
 
-Each release's notes are shown inside Trayload (after updating, and under Settings > Trayload updates > What's new) and on the GitHub release page. The newest version goes at the top, under its own `## 1.5.0 ? Linux
+## 1.5.1 — Linux
+
+- Use the app data folder for games when there is no XDG Documents directory.
+- Keep Linux paths case-sensitive and compare folders by path component.
+- Include the required media dependencies in the Linux packages.
+
+## 1.5.0 — Linux
 
 - Native x86-64 Linux packages: Debian and AppImage.
 - Official Linux AppImage installs, with local executable selection for other catalog entries.
