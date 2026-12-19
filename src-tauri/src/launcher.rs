@@ -134,8 +134,8 @@ pub fn play_game(
     let info = installer::read_installed(&dir)
         .ok_or_else(|| format!("{} isn't installed yet. Install it in the Emulators tab first.", sys.emulator))?;
     let exe = dir.join(&info.exe_rel_path);
-    if !exe.exists() {
-        return Err(format!("{}'s files are missing. Reinstall it in the Emulators tab.", sys.emulator));
+    if !crate::linux::is_native_program(&exe) {
+        return Err(format!("{} is missing or not executable. Reinstall it or choose it again in the Emulators tab.", sys.emulator));
     }
 
     if !running.0.lock().map_err(|_| "lock poisoned".to_string())?.insert(id) {

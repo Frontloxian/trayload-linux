@@ -1,15 +1,14 @@
 {
-  "_note": "Windows registry. 'source' tells the launcher where to fetch the latest build; 'assetPattern' is a regex matched against release asset names. Patterns are first guesses: verify each against the real release page before shipping.",
-  "revision": 1,
+  "_note": "Linux x86-64 catalog. Verified official AppImages use automatic install; other entries use a local executable.",
+  "revision": 2,
   "systems": [
     {
       "id": "nes",
       "name": "NES / Famicom",
       "emulator": "Mesen 2",
       "source": {
-        "type": "github",
-        "repo": "SourMesen/Mesen2",
-        "assetPattern": "Windows\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/SourMesen/Mesen2/releases"
       },
       "exts": [
         "nes",
@@ -19,7 +18,6 @@
       "artRepos": [
         "Nintendo_-_Nintendo_Entertainment_System"
       ],
-      "exePattern": "^Mesen\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -34,25 +32,18 @@
             "sizes": [
               8192
             ],
-            "deep": true,
-            "note": "Optional. Only for Famicom Disk System games. Put it in the Firmware folder."
+            "deep": true
           }
         ]
-      },
-      "backup": [
-        "Saves",
-        "SaveStates",
-        "settings.json"
-      ]
+      }
     },
     {
       "id": "snes",
       "name": "Super Nintendo",
       "emulator": "Mesen 2",
       "source": {
-        "type": "github",
-        "repo": "SourMesen/Mesen2",
-        "assetPattern": "Windows\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/SourMesen/Mesen2/releases"
       },
       "exts": [
         "sfc",
@@ -62,7 +53,6 @@
       "artRepos": [
         "Nintendo_-_Super_Nintendo_Entertainment_System"
       ],
-      "exePattern": "^Mesen\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -74,16 +64,10 @@
             "label": "Extra-chip firmware (dsp1.rom, st010.rom and similar)",
             "required": false,
             "namePattern": "^(dsp[1-4]b?|st01[018]|cx4)\\.(rom|bin)$",
-            "deep": true,
-            "note": "Optional. Only a few games with special chips ask for these."
+            "deep": true
           }
         ]
-      },
-      "backup": [
-        "Saves",
-        "SaveStates",
-        "settings.json"
-      ]
+      }
     },
     {
       "id": "gb",
@@ -92,14 +76,13 @@
       "source": {
         "type": "github",
         "repo": "mgba-emu/mgba",
-        "assetPattern": "win64.*\\.7z$"
+        "assetPattern": "^mGBA-.*-appimage-x64\\.appimage$"
       },
       "exts": [
         "gb",
         "gbc"
       ],
-      "exePattern": "^mgba\\.exe$",
-      "portableMarker": "portable.ini",
+      "exePattern": "^mGBA-.*-appimage-x64\\.appimage$",
       "launchArgs": [
         "{rom}"
       ],
@@ -111,12 +94,7 @@
         "folder": ".",
         "intro": "Game Boy and Game Boy Color games run without a BIOS. A real boot ROM is optional.",
         "items": []
-      },
-      "backup": [
-        "portable.ini",
-        "saves",
-        "states"
-      ]
+      }
     },
     {
       "id": "gba",
@@ -125,13 +103,12 @@
       "source": {
         "type": "github",
         "repo": "mgba-emu/mgba",
-        "assetPattern": "win64.*\\.7z$"
+        "assetPattern": "^mGBA-.*-appimage-x64\\.appimage$"
       },
       "exts": [
         "gba"
       ],
-      "exePattern": "^mgba\\.exe$",
-      "portableMarker": "portable.ini",
+      "exePattern": "^mGBA-.*-appimage-x64\\.appimage$",
       "launchArgs": [
         "{rom}"
       ],
@@ -149,16 +126,10 @@
             "sizes": [
               16384
             ],
-            "deep": true,
-            "note": "Optional. Pick it in mGBA under Tools, Settings, BIOS."
+            "deep": true
           }
         ]
-      },
-      "backup": [
-        "portable.ini",
-        "saves",
-        "states"
-      ]
+      }
     },
     {
       "id": "n64",
@@ -167,7 +138,7 @@
       "source": {
         "type": "github",
         "repo": "Rosalie241/RMG",
-        "assetPattern": "Portable-Windows64.*\\.zip$"
+        "assetPattern": "^RMG-Portable-Linux64-.*\\.AppImage$"
       },
       "exts": [
         "z64",
@@ -177,7 +148,7 @@
       "artRepos": [
         "Nintendo_-_Nintendo_64"
       ],
-      "exePattern": "^RMG\\.exe$",
+      "exePattern": "^RMG-Portable-Linux64-.*\\.AppImage$",
       "launchArgs": [
         "{rom}"
       ],
@@ -185,20 +156,15 @@
         "folder": ".",
         "intro": "Nintendo 64 games run without extra files.",
         "items": []
-      },
-      "backup": [
-        "Save",
-        "Config"
-      ]
+      }
     },
     {
       "id": "nds",
       "name": "Nintendo DS",
       "emulator": "melonDS",
       "source": {
-        "type": "github",
-        "repo": "melonDS-emu/melonDS",
-        "assetPattern": "windows-x86_64\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/melonDS-emu/melonDS/releases"
       },
       "exts": [
         "nds",
@@ -207,7 +173,6 @@
       "artRepos": [
         "Nintendo_-_Nintendo_DS"
       ],
-      "exePattern": "^melonDS\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -242,14 +207,10 @@
               262144,
               524288
             ],
-            "deep": true,
-            "note": "Set the paths in melonDS under Config, Emu settings, DS-mode."
+            "deep": true
           }
         ]
-      },
-      "backup": [
-        "melonDS.toml"
-      ]
+      }
     },
     {
       "id": "3ds",
@@ -258,7 +219,7 @@
       "source": {
         "type": "github",
         "repo": "azahar-emu/azahar",
-        "assetPattern": "azahar-windows-msvc-[\\d.]+\\.zip$"
+        "assetPattern": "^azahar\\.AppImage$"
       },
       "exts": [
         "3ds",
@@ -268,11 +229,10 @@
       "artRepos": [
         "Nintendo_-_Nintendo_3DS"
       ],
-      "exePattern": "^azahar(-qt)?\\.exe$",
+      "exePattern": "^azahar\\.AppImage$",
       "launchArgs": [
         "{rom}"
       ],
-      "portableMarker": "user/",
       "setup": {
         "folder": "user",
         "intro": "Most 3DS games run without extra files.",
@@ -281,26 +241,18 @@
             "label": "Encrypted-game keys (aes_keys.txt)",
             "required": false,
             "namePattern": "^aes_keys\\.txt$",
-            "deep": true,
-            "note": "Optional. Only for games that are still encrypted. Put it in the sysdata folder."
+            "deep": true
           }
         ]
-      },
-      "backup": [
-        "user/sdmc",
-        "user/states",
-        "user/config"
-      ]
+      }
     },
     {
       "id": "gc",
       "name": "GameCube",
       "emulator": "Dolphin",
       "source": {
-        "type": "page",
-        "url": "https://dolphin-emu.org/download/",
-        "assetPattern": "https://dl\\.dolphin-emu\\.org/releases/[^\"'\\s<>]+?-x64\\.7z",
-        "fallbackUrl": "https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-x64.7z"
+        "type": "own",
+        "homepage": "https://dolphin-emu.org/download/"
       },
       "exts": [
         "iso",
@@ -308,8 +260,6 @@
         "rvz",
         "gcz"
       ],
-      "exePattern": "^dolphin\\.exe$",
-      "portableMarker": "portable.txt",
       "launchArgs": [
         "-b",
         "-e",
@@ -326,27 +276,18 @@
             "label": "GameCube BIOS (IPL.bin)",
             "required": false,
             "namePattern": "^IPL\\.bin$",
-            "deep": true,
-            "note": "Optional. Only needed to see the GameCube boot logo. Put it in a USA, EUR or JAP folder inside this one."
+            "deep": true
           }
         ]
-      },
-      "backup": [
-        "User/GC",
-        "User/Wii",
-        "User/StateSaves",
-        "User/Config"
-      ]
+      }
     },
     {
       "id": "wii",
       "name": "Wii",
       "emulator": "Dolphin",
       "source": {
-        "type": "page",
-        "url": "https://dolphin-emu.org/download/",
-        "assetPattern": "https://dl\\.dolphin-emu\\.org/releases/[^\"'\\s<>]+?-x64\\.7z",
-        "fallbackUrl": "https://dl.dolphin-emu.org/releases/2609b/dolphin-2609b-x64.7z"
+        "type": "own",
+        "homepage": "https://dolphin-emu.org/download/"
       },
       "exts": [
         "iso",
@@ -354,8 +295,6 @@
         "rvz",
         "wad"
       ],
-      "exePattern": "^dolphin\\.exe$",
-      "portableMarker": "portable.txt",
       "launchArgs": [
         "-b",
         "-e",
@@ -368,13 +307,7 @@
         "folder": "User",
         "intro": "Wii games run without extra files.",
         "items": []
-      },
-      "backup": [
-        "User/GC",
-        "User/Wii",
-        "User/StateSaves",
-        "User/Config"
-      ]
+      }
     },
     {
       "id": "wiiu",
@@ -383,7 +316,7 @@
       "source": {
         "type": "github",
         "repo": "cemu-project/Cemu",
-        "assetPattern": "windows-x64\\.zip$"
+        "assetPattern": "^Cemu-.*-x86_64\\.AppImage$"
       },
       "exts": [
         "wud",
@@ -394,12 +327,11 @@
       "artRepos": [
         "Nintendo_-_Wii_U"
       ],
-      "exePattern": "^Cemu\\.exe$",
+      "exePattern": "^Cemu-.*-x86_64\\.AppImage$",
       "launchArgs": [
         "-g",
         "{rom}"
       ],
-      "portableMarker": "portable/",
       "setup": {
         "folder": ".",
         "intro": "Cemu needs the Wii U keys file to open encrypted game dumps. Decrypted dumps don't need it.",
@@ -408,32 +340,23 @@
             "label": "Wii U keys (keys.txt)",
             "required": false,
             "namePattern": "^keys\\.txt$",
-            "deep": true,
-            "note": "Optional if your games are decrypted. Use keys from your own console. Put it next to Cemu.exe."
+            "deep": true
           }
         ]
-      },
-      "backup": [
-        "mlc01/usr/save",
-        "settings.xml"
-      ]
+      }
     },
     {
       "id": "switch",
       "name": "Nintendo Switch",
       "emulator": "Eden",
       "source": {
-        "type": "forgejo",
-        "host": "git.eden-emu.dev",
-        "repo": "eden-emu/eden",
-        "assetPattern": "^Eden-Windows-.*-amd64-msvc-standard\\.zip$"
+        "type": "own",
+        "homepage": "https://git.eden-emu.dev/eden-emu/eden/releases"
       },
       "exts": [
         "nsp",
         "xci"
       ],
-      "exePattern": "^eden\\.exe$",
-      "portableMarker": "user/",
       "launchArgs": [
         "-g",
         "{rom}"
@@ -447,22 +370,16 @@
             "label": "Switch keys (prod.keys)",
             "required": true,
             "namePattern": "^prod\\.keys$",
-            "deep": true,
-            "note": "Goes in the keys folder inside this one."
+            "deep": true
           },
           {
             "label": "Switch firmware",
             "required": false,
             "namePattern": "\\.nca$",
-            "deep": true,
-            "note": "Needed by many games. Install it from inside Eden (Tools, then Install Firmware)."
+            "deep": true
           }
         ]
-      },
-      "backup": [
-        "user/nand/user/save",
-        "user/config"
-      ]
+      }
     },
     {
       "id": "ps1",
@@ -471,7 +388,7 @@
       "source": {
         "type": "github",
         "repo": "stenzek/duckstation",
-        "assetPattern": "windows-x64.*\\.zip$"
+        "assetPattern": "^DuckStation-x64-SSE2\\.AppImage$"
       },
       "exts": [
         "bin",
@@ -479,8 +396,7 @@
         "chd",
         "pbp"
       ],
-      "exePattern": "^duckstation-qt.*\\.exe$",
-      "portableMarker": "portable.txt",
+      "exePattern": "^DuckStation-x64-SSE2\\.AppImage$",
       "launchArgs": [
         "-batch",
         "--",
@@ -498,16 +414,10 @@
             "required": true,
             "sizes": [
               524288
-            ],
-            "note": "A 512 KB .bin file (for example scph5501.bin). Pick one that matches your games' region."
+            ]
           }
         ]
-      },
-      "backup": [
-        "memcards",
-        "savestates",
-        "settings.ini"
-      ]
+      }
     },
     {
       "id": "ps2",
@@ -516,7 +426,7 @@
       "source": {
         "type": "github",
         "repo": "PCSX2/pcsx2",
-        "assetPattern": "windows-x64-Qt\\.7z$"
+        "assetPattern": "^pcsx2-.*-linux-appimage-x64-Qt\\.AppImage$"
       },
       "exts": [
         "iso",
@@ -535,22 +445,15 @@
             "required": true,
             "sizes": [
               4194304
-            ],
-            "note": "A 4 MB .bin file. Pick one that matches your games' region."
+            ]
           }
         ]
       },
-      "exePattern": "^pcsx2-qt\\.exe$",
+      "exePattern": "^pcsx2-.*-linux-appimage-x64-Qt\\.AppImage$",
       "launchArgs": [
         "-batch",
         "--",
         "{rom}"
-      ],
-      "portableMarker": "portable.txt",
-      "backup": [
-        "memcards",
-        "sstates",
-        "inis"
       ]
     },
     {
@@ -559,8 +462,8 @@
       "emulator": "RPCS3",
       "source": {
         "type": "github",
-        "repo": "RPCS3/rpcs3-binaries-win",
-        "assetPattern": "win64_msvc\\.7z$",
+        "repo": "RPCS3/rpcs3-binaries-linux",
+        "assetPattern": "^rpcs3-.*_linux64\\.AppImage$",
         "versionRegex": "rpcs3-(v[\\d.]+-\\d+)"
       },
       "exts": [
@@ -570,7 +473,7 @@
       "artRepos": [
         "Sony_-_PlayStation_3"
       ],
-      "exePattern": "^rpcs3\\.exe$",
+      "exePattern": "^rpcs3-.*_linux64\\.AppImage$",
       "launchArgs": [
         "--no-gui",
         "{rom}"
@@ -583,26 +486,19 @@
             "label": "PS3 system software (installed)",
             "required": true,
             "namePattern": "^liblv2\\.sprx$",
-            "deep": true,
-            "note": "Found after the firmware is installed. This check is a best guess."
+            "deep": true
           }
         ]
-      },
-      "backup": [
-        "dev_hdd0/home",
-        "savestates",
-        "config"
-      ]
+      }
     },
     {
       "id": "psp",
       "name": "PSP",
       "emulator": "PPSSPP",
       "source": {
-        "type": "page",
-        "url": "https://www.ppsspp.org/download/",
-        "assetPattern": "(?:https://www\\.ppsspp\\.org)?/files/[\\w.]+/ppsspp_win\\.zip",
-        "fallbackUrl": "https://www.ppsspp.org/files/1_20_4/ppsspp_win.zip"
+        "type": "github",
+        "repo": "hrydgard/ppsspp",
+        "assetPattern": "^PPSSPP-.*-anylinux-x86_64\\.AppImage$"
       },
       "exts": [
         "iso",
@@ -612,8 +508,7 @@
       "artRepos": [
         "Sony_-_PlayStation_Portable"
       ],
-      "exePattern": "^PPSSPPWindows64\\.exe$",
-      "portableMarker": "memstick/",
+      "exePattern": "^PPSSPP-.*-anylinux-x86_64\\.AppImage$",
       "launchArgs": [
         "{rom}"
       ],
@@ -621,12 +516,7 @@
         "folder": ".",
         "intro": "PSP games run without extra files.",
         "items": []
-      },
-      "backup": [
-        "memstick/PSP/SAVEDATA",
-        "memstick/PSP/PPSSPP_STATE",
-        "memstick/PSP/SYSTEM"
-      ]
+      }
     },
     {
       "id": "vita",
@@ -635,7 +525,7 @@
       "source": {
         "type": "github",
         "repo": "Vita3K/Vita3K",
-        "assetPattern": "^windows-latest\\.zip$"
+        "assetPattern": "^Vita3K-x86_64\\.AppImage$"
       },
       "exts": [
         "vpk"
@@ -643,7 +533,7 @@
       "artRepos": [
         "Sony_-_PlayStation_Vita"
       ],
-      "exePattern": "^Vita3K\\.exe$",
+      "exePattern": "^Vita3K-x86_64\\.AppImage$",
       "setup": {
         "folder": ".",
         "intro": "Vita3K needs the PS Vita firmware and font package from your own console, installed from Vita3K under File. Install each game once in Vita3K (File, Install .vpk). After that, Play starts it by its Title ID.",
@@ -652,18 +542,13 @@
             "label": "PS Vita firmware (installed)",
             "required": false,
             "namePattern": "^libSceLibc\\.suprx$",
-            "deep": true,
-            "note": "Found after the firmware is installed. This check is a best guess, so it never blocks anything."
+            "deep": true
           }
         ]
       },
       "launchArgs": [
         "-r",
         "{titleid}"
-      ],
-      "backup": [
-        "ux0/user",
-        "config.yml"
       ]
     },
     {
@@ -673,7 +558,7 @@
       "source": {
         "type": "github",
         "repo": "flyinghead/flycast",
-        "assetPattern": "flycast-win64-.*\\.zip$"
+        "assetPattern": "^flycast-x86_64-.*\\.AppImage$"
       },
       "exts": [
         "gdi",
@@ -705,13 +590,9 @@
           }
         ]
       },
-      "exePattern": "^flycast\\.exe$",
+      "exePattern": "^flycast-x86_64-.*\\.AppImage$",
       "launchArgs": [
         "{rom}"
-      ],
-      "portableMarker": "data/",
-      "backup": [
-        "data"
       ]
     },
     {
@@ -721,7 +602,7 @@
       "source": {
         "type": "github",
         "repo": "xemu-project/xemu",
-        "assetPattern": "^xemu-win-x86_64-release\\.zip$"
+        "assetPattern": "^xemu-[0-9].*-x86_64\\.AppImage$"
       },
       "exts": [
         "iso"
@@ -729,7 +610,7 @@
       "artRepos": [
         "Microsoft_-_Xbox"
       ],
-      "exePattern": "^xemu\\.exe$",
+      "exePattern": "^xemu-[0-9].*-x86_64\\.AppImage$",
       "launchArgs": [
         "-dvd_path",
         "{rom}"
@@ -765,19 +646,15 @@
             "deep": true
           }
         ]
-      },
-      "backup": [
-        "xemu.toml"
-      ]
+      }
     },
     {
       "id": "x360",
       "name": "Xbox 360",
       "emulator": "Xenia Canary",
       "source": {
-        "type": "github",
-        "repo": "xenia-canary/xenia-canary-releases",
-        "assetPattern": "windows.*\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/xenia-canary/xenia-canary-releases/releases"
       },
       "exts": [
         "iso",
@@ -786,34 +663,26 @@
       "artRepos": [
         "Microsoft_-_Xbox_360"
       ],
-      "exePattern": "^xenia_canary\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
-      "portableMarker": "portable.txt",
       "setup": {
         "folder": ".",
         "intro": "Xenia Canary runs without BIOS or firmware files.",
         "items": []
-      },
-      "backup": [
-        "content",
-        "xenia-canary.config.toml"
-      ]
+      }
     },
     {
       "id": "sms",
       "name": "Master System",
       "emulator": "ares",
       "source": {
-        "type": "github",
-        "repo": "ares-emulator/ares",
-        "assetPattern": "windows.*(x64|x86_64|amd64)\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/ares-emulator/ares/releases"
       },
       "exts": [
         "sms"
       ],
-      "exePattern": "^ares\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -829,7 +698,6 @@
         "intro": "ares runs these games without extra files.",
         "items": []
       },
-      "backup": [],
       "warning": "ares' Windows downloads are currently unsigned (its code-signing certificate expired), so Windows may show a warning. Trayload only downloads from ares' official GitHub releases."
     },
     {
@@ -837,14 +705,12 @@
       "name": "Game Gear",
       "emulator": "ares",
       "source": {
-        "type": "github",
-        "repo": "ares-emulator/ares",
-        "assetPattern": "windows.*(x64|x86_64|amd64)\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/ares-emulator/ares/releases"
       },
       "exts": [
         "gg"
       ],
-      "exePattern": "^ares\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -859,7 +725,6 @@
         "intro": "ares runs these games without extra files.",
         "items": []
       },
-      "backup": [],
       "warning": "ares' Windows downloads are currently unsigned (its code-signing certificate expired), so Windows may show a warning. Trayload only downloads from ares' official GitHub releases."
     },
     {
@@ -867,14 +732,12 @@
       "name": "SG-1000",
       "emulator": "ares",
       "source": {
-        "type": "github",
-        "repo": "ares-emulator/ares",
-        "assetPattern": "windows.*(x64|x86_64|amd64)\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/ares-emulator/ares/releases"
       },
       "exts": [
         "sg"
       ],
-      "exePattern": "^ares\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -886,7 +749,6 @@
         "intro": "ares runs these games without extra files.",
         "items": []
       },
-      "backup": [],
       "warning": "ares' Windows downloads are currently unsigned (its code-signing certificate expired), so Windows may show a warning. Trayload only downloads from ares' official GitHub releases."
     },
     {
@@ -894,9 +756,8 @@
       "name": "Sega Genesis / Mega Drive",
       "emulator": "ares",
       "source": {
-        "type": "github",
-        "repo": "ares-emulator/ares",
-        "assetPattern": "windows.*(x64|x86_64|amd64)\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/ares-emulator/ares/releases"
       },
       "exts": [
         "md",
@@ -904,7 +765,6 @@
         "smd",
         "bin"
       ],
-      "exePattern": "^ares\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -921,7 +781,6 @@
         "intro": "ares runs these games without extra files.",
         "items": []
       },
-      "backup": [],
       "warning": "ares' Windows downloads are currently unsigned (its code-signing certificate expired), so Windows may show a warning. Trayload only downloads from ares' official GitHub releases."
     },
     {
@@ -929,16 +788,14 @@
       "name": "Sega CD",
       "emulator": "ares",
       "source": {
-        "type": "github",
-        "repo": "ares-emulator/ares",
-        "assetPattern": "windows.*(x64|x86_64|amd64)\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/ares-emulator/ares/releases"
       },
       "exts": [
         "cue",
         "chd",
         "iso"
       ],
-      "exePattern": "^ares\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -954,7 +811,6 @@
         "intro": "Mega CD games need a Mega CD BIOS from your own console. ares asks for it the first time you start a Sega CD game, so there is nothing to place here yourself.",
         "items": []
       },
-      "backup": [],
       "warning": "ares' Windows downloads are currently unsigned (its code-signing certificate expired), so Windows may show a warning. Trayload only downloads from ares' official GitHub releases."
     },
     {
@@ -962,14 +818,12 @@
       "name": "Sega 32X",
       "emulator": "ares",
       "source": {
-        "type": "github",
-        "repo": "ares-emulator/ares",
-        "assetPattern": "windows.*(x64|x86_64|amd64)\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/ares-emulator/ares/releases"
       },
       "exts": [
         "32x"
       ],
-      "exePattern": "^ares\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -984,7 +838,6 @@
         "intro": "ares runs these games without extra files.",
         "items": []
       },
-      "backup": [],
       "warning": "ares' Windows downloads are currently unsigned (its code-signing certificate expired), so Windows may show a warning. Trayload only downloads from ares' official GitHub releases."
     },
     {
@@ -992,9 +845,8 @@
       "name": "Sega Saturn",
       "emulator": "Ymir",
       "source": {
-        "type": "github",
-        "repo": "ymir-emu/Ymir",
-        "assetPattern": "windows.*x86_64.*avx2.*\\.zip$"
+        "type": "own",
+        "homepage": "https://github.com/ymir-emu/Ymir/releases"
       },
       "exts": [
         "cue",
@@ -1002,7 +854,6 @@
         "ccd",
         "mds"
       ],
-      "exePattern": "^ymir.*\\.exe$",
       "launchArgs": [
         "{rom}"
       ],
@@ -1021,21 +872,18 @@
             "required": true,
             "sizes": [
               524288
-            ],
-            "note": "Any one 512 KB Saturn BIOS file. Use the region that matches your games."
+            ]
           }
         ]
-      },
-      "backup": []
+      }
     },
     {
       "id": "arcade",
       "name": "Arcade",
       "emulator": "MAME",
       "source": {
-        "type": "github",
-        "repo": "mamedev/mame",
-        "assetPattern": "mame.*64bit.*\\.exe$"
+        "type": "own",
+        "homepage": "https://github.com/mamedev/mame/releases"
       },
       "exts": [
         "zip"
@@ -1051,8 +899,7 @@
             "label": "Arcade ROM sets (.zip files)",
             "required": false,
             "namePattern": "\\.zip$",
-            "deep": true,
-            "note": "Optional here. Put them in the roms folder."
+            "deep": true
           }
         ]
       }

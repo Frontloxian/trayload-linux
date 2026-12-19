@@ -2,7 +2,7 @@
 
 Trayload has **no telemetry, no analytics, no accounts and no crash reporting**. Nothing about you, your games or your PC is ever sent anywhere.
 
-Everything Trayload stores stays on your PC, in `%LOCALAPPDATA%\com.loxianthepeak.trayload\` (library, covers, emulators, logs) and in the Windows credential store (your optional SteamGridDB key).
+Everything Trayload stores stays on your PC, in `$XDG_DATA_HOME/com.loxianthepeak.trayload.linux/` (normally `~/.local/share/com.loxianthepeak.trayload.linux/`). The optional SteamGridDB key is stored through the desktop Secret Service when available; otherwise it stays in the local library database.
 
 ## Every network call Trayload makes
 
@@ -13,7 +13,7 @@ Trayload only talks to these hosts, and only over HTTPS. Redirects to any other 
 | Downloading emulators and checking for updates | `github.com`, `api.github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `github-releases.githubusercontent.com`, `dolphin-emu.org`, `dl.dolphin-emu.org`, `git.eden-emu.dev`, `stable.eden-emu.dev`, `ppsspp.org`, `www.ppsspp.org` |
 | News tab | `github.com`, `git.eden-emu.dev`, `dolphin-emu.org`, `www.reddit.com`, `old.reddit.com` |
 | Game covers | `raw.githubusercontent.com` (libretro-thumbnails), and `www.steamgriddb.com` only if you add your own key |
-| Updates to Trayload itself | `github.com` (this project's releases) |
+| Launcher releases (only when you open the link) | `github.com` (in your browser; no in-app updater) |
 | Newer emulator list and compatibility notes (optional, on by default, off switch in Settings) | `raw.githubusercontent.com` (two small files from this project's repository) |
 | Checking games against official lists (only when you press a check button) | `raw.githubusercontent.com` (the No-Intro and Redump lists, and year, developer and genre lists, in the libretro-database project). Your game files are read and hashed on your PC. Only the list for the console is downloaded; nothing about your files is sent. |
 | Emulator addons (only if you turn one on) | None. Trayload downloads no emulator; you choose your own copy on your PC, and it is only started with the game. Opening an emulator's website uses your normal browser when you press the button. |

@@ -5,7 +5,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import GameTile from "./GameTile";
 import { useCover } from "./useCover";
 import { hue, initials } from "./util";
-import type { EmulatorEntry, Game, NewsPayload, System, SystemSetup, UpdateInfo } from "./types";
+import type { EmulatorEntry, Game, NewsPayload, System, UpdateInfo } from "./types";
 
 interface Props {
   systems: System[];
@@ -47,7 +47,6 @@ function PlayCard({ g, system, running, onPlay, onOpen }: { g: Game; system: str
 export default function Home({ systems, updates, onOpenGame, onGo, onUpdated }: Props) {
   const [games, setGames] = useState<Game[] | null>(null);
   const [running, setRunning] = useState<Set<number>>(new Set());
-  const [needs, setNeeds] = useState(0);
   const [installed, setInstalled] = useState(0);
   const [news, setNews] = useState<NewsPayload | null>(null);
   const [folders, setFolders] = useState(0);
@@ -69,7 +68,6 @@ export default function Home({ systems, updates, onOpenGame, onGo, onUpdated }: 
   useEffect(() => {
     load();
     invoke<number[]>("running_games").then((ids) => setRunning(new Set(ids))).catch(() => {});
-    invoke<SystemSetup[]>("check_setup").then((rows) => setNeeds(rows.filter((r) => r.state === "needs").length)).catch(() => {});
     invoke<EmulatorEntry[]>("list_emulators").then((l) => setInstalled(l.filter((e) => e.installed).length)).catch(() => {});
     invoke<NewsPayload>("get_news", { force: false }).then(setNews).catch(() => {});
     const u = [
@@ -142,7 +140,6 @@ export default function Home({ systems, updates, onOpenGame, onGo, onUpdated }: 
   const steps = [
     { done: all.length > 0 || folders > 0, label: "Add your games", hint: "Drop files anywhere, or pick a folder to scan.", action: "Add a folder", run: addFolder },
     { done: installed > 0, label: "Install an emulator", hint: "One click each, from official sources.", action: "Open Emulators", run: () => onGo("emulators") },
-    { done: installed > 0 && needs === 0, label: "Check setup files", hint: "Some consoles need files from your own console.", action: "Open checklist", run: () => onGo("setup") },
   ];
   const showStart = !dismissed && steps.some((s) => !s.done);
 
@@ -227,12 +224,6 @@ export default function Home({ systems, updates, onOpenGame, onGo, onUpdated }: 
             </section>
           )}
 
-          {needs > 0 && (
-            <button className="card side-card attention-card" onClick={() => onGo("setup")}>
-              <strong>{needs} system{needs > 1 ? "s" : ""} need setup files</strong>
-              <span className="muted small">Open the Setup checklist to see what's missing.</span>
-            </button>
-          )}
 
           {headlines.length > 0 && (
             <section className="card side-card" aria-label="Latest news">

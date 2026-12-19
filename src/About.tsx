@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import logo from "./assets/trayload-logo.svg";
 import type { Registry } from "./types";
 
-const REPO = "https://github.com/Frontloxian/trayload";
+const REPO = "https://github.com/Frontloxian/trayload-linux";
 
 interface Credit {
   name: string;
@@ -53,7 +53,7 @@ export default function About({ version, registry }: { version: string; registry
       <section className="section">
         <h2>Emulators</h2>
         <p className="muted">
-          Trayload downloads these from their official release pages. All of the work in them belongs to their authors.
+          Trayload downloads supported Linux AppImages from their official release pages. Other emulators are linked locally. All of the work in them belongs to their authors.
           Please support them.
         </p>
         <ul className="plain credit-list">

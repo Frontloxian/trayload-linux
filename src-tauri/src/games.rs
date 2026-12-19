@@ -1,6 +1,7 @@
 //! Trayload's games folder: dragged-in games are copied here, one subfolder per console.
 //! Also permanent delete. Files in this folder go to the Recycle Bin; files anywhere else are never touched.
 
+use tauri_plugin_opener::OpenerExt;
 use crate::library::{
     self, collect_files, disc_tag, e, get_folders, key, lock, referenced_tracks, set_folders, sheet_tracks, unix_now,
     Db, Detected, Detector, Summary,
@@ -152,10 +153,7 @@ pub fn set_games_folder(app: AppHandle, db: tauri::State<'_, Db>, path: String) 
 pub fn open_games_folder(app: AppHandle, db: tauri::State<'_, Db>) -> Result<(), String> {
     let root = games_root(&app, &db)?;
     fs::create_dir_all(&root).map_err(e)?;
-    std::process::Command::new("explorer")
-        .arg(&root)
-        .spawn()
-        .map_err(|x| format!("could not open Explorer: {x}"))?;
+    app.opener().open_path((&root).to_string_lossy().into_owned(), None::<&str>).map_err(|e| e.to_string())?;
     Ok(())
 }
 

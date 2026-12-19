@@ -1,8 +1,18 @@
 # Changelog
 
-Each release's notes are shown inside Trayload (after updating, and under Settings > Trayload updates > What's new) and on the GitHub release page. The newest version goes at the top, under its own `## x.y.z` heading.
+Each release's notes are shown inside Trayload (after updating, and under Settings > Trayload updates > What's new) and on the GitHub release page. The newest version goes at the top, under its own `## 1.5.0 ? Linux
 
-## 1.5.0
+- Native x86-64 Linux packages: Debian and AppImage.
+- Official Linux AppImage installs, with local executable selection for other catalog entries.
+- Linux desktop file manager and Secret Service integration.
+- Firmware setup is a checklist; native emulator data folders are not included in backups.
+- Download launcher updates manually from the Linux releases page.
+
+## Upstream Windows history
+
+## x.y.z` heading.
+
+## Upstream 1.5.0
 
 ### New
 - **Addons:** a new Addons section in Settings. Addons are small data files that change how Trayload looks or add things to read. Nothing in an addon ever runs on your PC, and Trayload shows what is inside before anything is added.

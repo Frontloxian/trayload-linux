@@ -20,9 +20,8 @@ import type {
 import type { AddonInfo, VerifyProgress, VerifySummary } from "./types";
 import { ensurePermission, notifyEnabled, setNotifyEnabled } from "./notify";
 import type { Music } from "./useMusic";
-import type { AppUpdate } from "./useAppUpdate";
 
-export default function Settings({ music, appUpdate, onWhatsNew }: { music: Music; appUpdate: AppUpdate; onWhatsNew: () => void }) {
+export default function Settings({ music, onWhatsNew }: { music: Music; onWhatsNew: () => void }) {
   const [tab, setTab] = useState<string>(() => {
     try {
       return localStorage.getItem("trayload.settingsTab") || "games";
@@ -159,7 +158,7 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
 
   async function toggleNotify(on: boolean) {
     if (on && !(await ensurePermission())) {
-      setRemoteNote("Windows did not allow notifications for Trayload. Check Settings > System > Notifications.");
+      setRemoteNote("Notifications are unavailable. Check your desktop notification settings.");
       return;
     }
     setNotify(on);
@@ -384,7 +383,7 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
         <h2>Artwork</h2>
         <p className="muted">
           Covers come from libretro-thumbnails (no key needed) and, if you add a key, SteamGridDB. Get a free key on
-          steamgriddb.com under Preferences, then API. The key is kept in the Windows credential store on this PC.
+          steamgriddb.com under Preferences, then API. The key stays on this PC, in the desktop credential store when available.
         </p>
         <div className="row">
           <input
@@ -647,42 +646,14 @@ export default function Settings({ music, appUpdate, onWhatsNew }: { music: Musi
       <section className="section" data-group="updates">
         <h2>Trayload updates</h2>
         <p className="muted">
-          Trayload {info?.version ?? ""}. Checking for an update contacts github.com (this project's releases) and
-          nothing else. Updates are signed and checked before they are installed.
+          Trayload {info?.version ?? ""}. Download Linux updates from GitHub and install them manually.
         </p>
-        <label>
-          <input
-            type="checkbox"
-            checked={appUpdate.startupCheck}
-            onChange={(e) => appUpdate.setStartupCheck(e.target.checked)}
-          />{" "}
-          Check for Trayload updates when it starts
-        </label>
         <div className="row wrap">
-          <button
-            className="btn"
-            disabled={appUpdate.state === "checking" || appUpdate.state === "installing"}
-            onClick={() => void appUpdate.check()}
-          >
-            {appUpdate.state === "checking" ? "Checking…" : "Check for updates"}
+          <button className="btn" onClick={() => void invoke("open_about_link", { url: "https://github.com/Frontloxian/trayload-linux/releases/latest" })}>
+            Open Linux releases
           </button>
-          {appUpdate.state === "found" && (
-            <button className="btn primary" onClick={() => void appUpdate.install()}>
-              Install {appUpdate.version} and restart
-            </button>
-          )}
-          <button className="btn" onClick={onWhatsNew}>
-            What's new
-          </button>
+          <button className="btn" onClick={onWhatsNew}>What's new</button>
         </div>
-        {appUpdate.state === "none" && <p className="muted">You are up to date.</p>}
-        {appUpdate.state === "found" && (
-          <p className="muted" aria-live="polite">
-            Version {appUpdate.version} is available.
-          </p>
-        )}
-        {appUpdate.state === "installing" && <p className="muted">Downloading and installing…</p>}
-        {appUpdate.state === "error" && <p className="error">Could not check for updates: {appUpdate.error}</p>}
       </section>
 
       <section className="section" data-group="updates">

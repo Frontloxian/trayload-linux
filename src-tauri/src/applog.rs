@@ -1,6 +1,7 @@
 //! A small log file (<app data>/logs/trayload.log) so problems can be looked at after the fact.
 //! No telemetry: the file stays on this PC and nothing is ever sent anywhere.
 
+use tauri_plugin_opener::OpenerExt;
 use serde::Serialize;
 use std::{
     fs::{self, OpenOptions},
@@ -87,10 +88,7 @@ pub fn get_app_info(app: AppHandle) -> Result<AppInfo, String> {
 #[tauri::command]
 pub fn open_logs_folder(app: AppHandle) -> Result<(), String> {
     let d = logs_dir(&app)?;
-    std::process::Command::new("explorer")
-        .arg(&d)
-        .spawn()
-        .map_err(|e| format!("could not open Explorer: {e}"))?;
+    app.opener().open_path((&d).to_string_lossy().into_owned(), None::<&str>).map_err(|e| e.to_string())?;
     Ok(())
 }
 

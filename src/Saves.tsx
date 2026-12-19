@@ -24,7 +24,7 @@ export default function Saves({ onSettings }: { onSettings: () => void }) {
 
   useEffect(() => {
     load();
-    // Refresh when you come back from playing or from Explorer.
+    // Refresh when you come back from playing or from the file manager.
     window.addEventListener("focus", load);
     return () => window.removeEventListener("focus", load);
   }, [load]);
@@ -89,7 +89,7 @@ export default function Saves({ onSettings }: { onSettings: () => void }) {
       )}
       {rows.length === 0 ? (
         <p className="muted">
-          No installed emulator has saves to show yet. Install an emulator and play a game, then come back.
+          Linux emulator data folders are not scanned in this release. Use your emulator to locate its saves.
         </p>
       ) : (
         <ul className="cards">

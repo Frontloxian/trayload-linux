@@ -1,4 +1,4 @@
-//! Emulator installer: resolve latest release -> download -> extract safely -> launch.
+//! Emulator installer: resolve latest release -> download AppImage -> launch.
 //! Rules: official sources only (host allowlist, also enforced on redirects),
 //! never write outside the app data folder, never follow symlinks from archives.
 
@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use std::{
     collections::HashSet,
     fs,
+    os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
     sync::Mutex,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -54,7 +55,7 @@ pub struct EmulatorEntry {
     pub leftover: bool,
     pub tier: Option<String>,
     pub warning: Option<String>,
-    /// A program the person chooses themselves (from an emulator addon). Nothing is downloaded.
+    /// A local program the person chooses themselves. Nothing is downloaded.
     pub own: bool,
     pub homepage: Option<String>,
 }
@@ -167,33 +168,6 @@ fn pick_version(tag: &str, published: Option<&str>, asset: &str, regex: Option<&
         }
     }
     tag.to_string()
-}
-
-/// Lists the .exe files in an extracted emulator, to make a wrong exePattern easy to fix.
-fn exe_not_found(root: &Path) -> String {
-    let mut found = vec![];
-    let mut stack = vec![(root.to_path_buf(), 0usize)];
-    while let Some((dir, depth)) = stack.pop() {
-        let Ok(rd) = fs::read_dir(&dir) else { continue };
-        for e in rd.flatten() {
-            let p = e.path();
-            if p.is_dir() {
-                if depth < 2 {
-                    stack.push((p, depth + 1));
-                }
-            } else if p.extension().and_then(|x| x.to_str()).map(|x| x.eq_ignore_ascii_case("exe")).unwrap_or(false) {
-                if let Ok(rel) = p.strip_prefix(root) {
-                    found.push(rel.to_string_lossy().to_string());
-                }
-            }
-        }
-    }
-    found.sort();
-    found.truncate(15);
-    format!(
-        "Extracted fine, but the emulator's program was not found (exePattern). The .exe files in the download are: {}",
-        if found.is_empty() { "none".to_string() } else { found.join(", ") }
-    )
 }
 
 /// Picks the download from a GitHub- or Forgejo-style release JSON.
@@ -402,101 +376,6 @@ async fn download(
     tokio::fs::rename(&part, dest).await.map_err(|e| e.to_string())
 }
 
-// ---------- extraction ----------
-
-fn extract(archive: &Path, staging: &Path) -> Result<(), String> {
-    fs::create_dir_all(staging).map_err(|e| e.to_string())?;
-    let ext = archive.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
-    match ext.as_str() {
-        "zip" => {
-            let f = fs::File::open(archive).map_err(|e| e.to_string())?;
-            let mut z = zip::ZipArchive::new(f).map_err(|e| format!("bad zip: {e}"))?;
-            // zip 2.x rejects entries that would escape the target folder.
-            z.extract(staging).map_err(|e| format!("zip extract failed: {e}"))
-        }
-        "7z" => {
-            // Windows ships bsdtar (libarchive), which reads .7z and refuses ".." paths by default.
-            let root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into());
-            let tar = PathBuf::from(root).join("System32").join("tar.exe");
-            let mut cmd = std::process::Command::new(tar);
-            cmd.arg("-xf").arg(archive).arg("-C").arg(staging);
-            #[cfg(windows)]
-            {
-                use std::os::windows::process::CommandExt;
-                cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
-            }
-            let out = cmd.output().map_err(|e| format!("could not run tar.exe: {e}"))?;
-            if out.status.success() {
-                Ok(())
-            } else {
-                Err(format!("tar.exe could not extract the archive: {}", String::from_utf8_lossy(&out.stderr)))
-            }
-        }
-        other => Err(format!("unsupported archive type .{other}")),
-    }
-}
-
-/// Reject symlinks and anything whose real path is outside `root`.
-fn verify_tree(root: &Path) -> Result<(), String> {
-    let canon_root = fs::canonicalize(root).map_err(|e| e.to_string())?;
-    let mut stack = vec![root.to_path_buf()];
-    while let Some(dir) = stack.pop() {
-        for entry in fs::read_dir(&dir).map_err(|e| e.to_string())? {
-            let entry = entry.map_err(|e| e.to_string())?;
-            let p = entry.path();
-            let meta = fs::symlink_metadata(&p).map_err(|e| e.to_string())?;
-            if meta.file_type().is_symlink() {
-                return Err(format!("archive contains a link, refusing: {}", p.display()));
-            }
-            let canon = fs::canonicalize(&p).map_err(|e| e.to_string())?;
-            if !canon.starts_with(&canon_root) {
-                return Err(format!("archive entry escapes its folder: {}", p.display()));
-            }
-            if meta.is_dir() {
-                stack.push(p);
-            }
-        }
-    }
-    Ok(())
-}
-
-/// If the archive had one top-level folder, use that as the emulator root.
-fn content_root(staging: &Path) -> Result<PathBuf, String> {
-    let entries: Vec<_> = fs::read_dir(staging)
-        .map_err(|e| e.to_string())?
-        .collect::<Result<_, _>>()
-        .map_err(|e: std::io::Error| e.to_string())?;
-    if entries.len() == 1 && entries[0].path().is_dir() {
-        Ok(entries[0].path())
-    } else {
-        Ok(staging.to_path_buf())
-    }
-}
-
-fn find_exe(root: &Path, re: &regex::Regex) -> Option<PathBuf> {
-    let mut level = vec![root.to_path_buf()];
-    while !level.is_empty() {
-        let mut next = vec![];
-        for dir in &level {
-            let Ok(rd) = fs::read_dir(dir) else { continue };
-            let mut entries: Vec<_> = rd.flatten().collect();
-            entries.sort_by_key(|e| e.file_name());
-            for e in entries {
-                let p = e.path();
-                if p.is_dir() {
-                    next.push(p);
-                } else if p.file_name().and_then(|n| n.to_str()).map(|n| re.is_match(n)).unwrap_or(false) {
-                    return Some(p);
-                }
-            }
-        }
-        level = next;
-    }
-    None
-}
-
-// ---------- commands ----------
-
 #[tauri::command]
 pub fn list_emulators(app: AppHandle) -> Result<Vec<EmulatorEntry>, String> {
     let reg = registry::load(&app)?;
@@ -522,7 +401,7 @@ pub fn list_emulators(app: AppHandle) -> Result<Vec<EmulatorEntry>, String> {
             id,
             name: s.emulator.clone(),
             systems: vec![s.name.clone()],
-            installable: source_ready && s.exe_pattern.is_some(),
+            installable: cfg!(target_arch = "x86_64") && source_ready && s.exe_pattern.is_some(),
             installed,
             leftover,
             tier: s.tier.clone(),
@@ -651,29 +530,35 @@ async fn do_install(app: &AppHandle, id: &str) -> Result<InstalledInfo, String> 
         .iter()
         .find(|s| slug(&s.emulator) == id)
         .ok_or("unknown emulator")?;
-    let exe_pat = sys.exe_pattern.clone().ok_or("the registry has no exePattern for this emulator yet")?;
-    install_package(app, id, id, &sys.source, &exe_pat, sys.portable_marker.clone()).await
+    let exe_pat = sys.exe_pattern.as_deref().ok_or("Choose a local Linux program for this emulator.")?;
+    install_package(app, id, &sys.source, exe_pat).await
 }
 
-/// Downloads, extracts and installs one emulator into emulators/<dir_id>.
-/// Progress is reported under `ui_id` (the card the person pressed Install on).
+/// Downloads and installs one official AppImage into emulators/<id>.
 async fn install_package(
     app: &AppHandle,
-    dir_id: &str,
-    ui_id: &str,
+    id: &str,
     source: &Source,
     exe_pat: &str,
-    portable: Option<String>,
 ) -> Result<InstalledInfo, String> {
-    let id = dir_id;
     let exe_re = RegexBuilder::new(exe_pat)
         .case_insensitive(true)
         .build()
         .map_err(|e| format!("bad exePattern: {e}"))?;
 
+    if !cfg!(target_arch = "x86_64") {
+        return Err("Automatic emulator installs require x86-64 Linux.".into());
+    }
     let client = http_client()?;
-    progress(app, ui_id, "resolving", 0, 0);
+    progress(app, id, "resolving", 0, 0);
     let r = resolve(&client, source).await?;
+    let asset = Path::new(&r.file_name);
+    if asset.file_name().and_then(|n| n.to_str()) != Some(&r.file_name)
+        || !asset.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("AppImage"))
+        || !exe_re.is_match(&r.file_name)
+    {
+        return Err("The release does not contain the expected Linux AppImage.".into());
+    }
 
     let base = data_dir(app)?;
     let dl_dir = base.join("downloads");
@@ -681,10 +566,10 @@ async fn install_package(
     tokio::fs::create_dir_all(&dl_dir).await.map_err(|e| e.to_string())?;
     tokio::fs::create_dir_all(&emu_root).await.map_err(|e| e.to_string())?;
 
-    let archive = dl_dir.join(&r.file_name);
-    download(app, &client, ui_id, &r, &archive).await?;
+    let archive = dl_dir.join(format!("{id}.AppImage"));
+    download(app, &client, id, &r, &archive).await?;
 
-    progress(app, ui_id, "extracting", 0, 0);
+    progress(app, id, "extracting", 0, 0);
     let staging = emu_root.join(format!("{id}.staging"));
     let final_dir = emu_root.join(id);
     let prev_dir = emu_root.join(format!("{id}.prev"));
@@ -697,31 +582,17 @@ async fn install_package(
             fs::remove_dir_all(&staging).map_err(|e| e.to_string())?;
         }
         let result = (|| {
-            extract(&archive2, &staging)?;
-            verify_tree(&staging)?;
-            let root = content_root(&staging)?;
-            let exe = find_exe(&root, &exe_re).ok_or_else(|| exe_not_found(&root))?;
-            if let Some(marker) = &portable {
-                // A name ending in "/" is a folder (for example "user/"), otherwise an empty file.
-                let name = marker.trim_end_matches('/');
-                let safe = !name.is_empty()
-                    && Path::new(name).components().all(|c| matches!(c, std::path::Component::Normal(_)));
-                if let (true, Some(parent)) = (safe, exe.parent()) {
-                    if marker.ends_with('/') {
-                        fs::create_dir_all(parent.join(name)).map_err(|e| e.to_string())?;
-                    } else {
-                        fs::write(parent.join(name), b"").map_err(|e| e.to_string())?;
-                    }
-                }
-            }
-            let rel = exe.strip_prefix(&root).map_err(|e| e.to_string())?.to_string_lossy().to_string();
+            fs::create_dir(&staging).map_err(|e| e.to_string())?;
+            crate::linux::stage_appimage(&archive2, &staging.join(&asset_name))
+                .map_err(|e| format!("could not stage {asset_name}: {e}"))?;
+            let rel = asset_name.clone();
             let info = InstalledInfo {
                 version,
                 asset_name,
                 installed_at: SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0),
                 exe_rel_path: rel,
             };
-            fs::write(root.join(".trayload.json"), serde_json::to_vec_pretty(&info).map_err(|e| e.to_string())?)
+            fs::write(staging.join(".trayload.json"), serde_json::to_vec_pretty(&info).map_err(|e| e.to_string())?)
                 .map_err(|e| e.to_string())?;
 
             // swap in, keeping the previous version for rollback
@@ -732,7 +603,7 @@ async fn install_package(
             if had_old {
                 fs::rename(&final_dir, &prev_dir).map_err(|e| e.to_string())?;
             }
-            if let Err(e) = fs::rename(&root, &final_dir) {
+            if let Err(e) = fs::rename(&staging, &final_dir) {
                 if had_old {
                     let _ = fs::rename(&prev_dir, &final_dir);
                 }
@@ -747,7 +618,7 @@ async fn install_package(
     .await
     .map_err(|e| e.to_string())??;
 
-    progress(app, ui_id, "done", 0, 0);
+    progress(app, id, "done", 0, 0);
     Ok(info)
 }
 
@@ -756,8 +627,8 @@ pub fn launch_emulator(app: AppHandle, id: String) -> Result<(), String> {
     let dir = emu_dir(&app, &id)?;
     let info = read_installed(&dir).ok_or("not installed")?;
     let exe = dir.join(&info.exe_rel_path);
-    if !exe.exists() {
-        return Err("the emulator's files are missing, please reinstall it".into());
+    if !crate::linux::is_native_program(&exe) {
+        return Err("The program is missing or not executable. Reinstall it or choose it again.".into());
     }
     let cwd = exe.parent().unwrap_or(&dir);
     std::process::Command::new(&exe)
@@ -774,10 +645,8 @@ pub(crate) fn remove_dir_robust(dir: &Path) -> Result<(), String> {
             for e in rd.flatten() {
                 let path = e.path();
                 if let Ok(meta) = fs::symlink_metadata(&path) {
-                    let mut perms = meta.permissions();
-                    if perms.readonly() {
-                        #[allow(clippy::permissions_set_readonly_false)]
-                        perms.set_readonly(false);
+                    if !meta.file_type().is_symlink() && meta.permissions().readonly() {
+                        let perms = fs::Permissions::from_mode(meta.permissions().mode() | 0o200);
                         let _ = fs::set_permissions(&path, perms);
                     }
                     if meta.is_dir() {
@@ -807,7 +676,7 @@ pub(crate) fn remove_dir_robust(dir: &Path) -> Result<(), String> {
     ))
 }
 
-/// Remembers the program the person picked for an emulator that comes from an addon.
+/// Remembers a local Linux program the person picked.
 #[tauri::command]
 pub fn set_own_program(app: AppHandle, id: String, path: String) -> Result<(), String> {
     let reg = registry::load(&app)?;
@@ -815,9 +684,8 @@ pub fn set_own_program(app: AppHandle, id: String, path: String) -> Result<(), S
         return Err("That is not a program you choose yourself.".into());
     }
     let p = PathBuf::from(&path);
-    let is_exe = p.extension().map(|x| x.to_string_lossy().to_lowercase() == "exe").unwrap_or(false);
-    if !p.is_file() || !is_exe {
-        return Err("Choose the program's .exe file.".into());
+    if !crate::linux::is_native_program(&p) {
+        return Err("Choose an executable Linux file (or mark the AppImage executable with chmod +x).".into());
     }
     let dir = emu_dir(&app, &id)?;
     fs::create_dir_all(&dir).map_err(|x| x.to_string())?;
@@ -832,7 +700,7 @@ pub fn set_own_program(app: AppHandle, id: String, path: String) -> Result<(), S
     fs::write(dir.join(".trayload.json"), text).map_err(|x| x.to_string())
 }
 
-/// Opens the website of an emulator that comes from an addon (the address was shown when it was added).
+/// Opens the website of a manually installed emulator.
 #[tauri::command]
 pub fn open_emulator_homepage(app: AppHandle, id: String) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;

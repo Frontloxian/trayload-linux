@@ -1,4 +1,4 @@
-//! API keys live in the Windows Credential Manager, not in the library database.
+//! API keys live in the desktop Secret Service, not in the library database.
 //! If the credential store can't be used, the key falls back to the database so nothing breaks.
 
 use crate::library::Db;
@@ -38,6 +38,6 @@ pub fn migrate(db: &Db, name: &str, db_key: &str) {
         if let Ok(conn) = db.0.lock() {
             let _ = conn.execute("DELETE FROM settings WHERE key = ?1", [db_key]);
         }
-        crate::applog!("[secrets] moved the {name} key to the Windows credential store");
+        crate::applog!("[secrets] moved the {name} key to the desktop credential store");
     }
 }

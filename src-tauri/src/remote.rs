@@ -10,7 +10,7 @@ use serde::Serialize;
 use std::{fs, path::Path, time::Duration};
 use tauri::{AppHandle, Manager};
 
-const BASE: &str = "https://raw.githubusercontent.com/Frontloxian/trayload/main/src-tauri/resources/";
+const BASE: &str = "https://raw.githubusercontent.com/Frontloxian/trayload-linux/main/src-tauri/resources/";
 const MAX_BYTES: usize = 1024 * 1024;
 
 #[derive(Serialize)]

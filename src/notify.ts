@@ -20,7 +20,7 @@ export function setNotifyEnabled(on: boolean) {
   }
 }
 
-/** Asks Windows for permission when needed. Returns whether notifications can be shown. */
+/** Asks the desktop for permission when needed. Returns whether notifications can be shown. */
 export async function ensurePermission(): Promise<boolean> {
   try {
     if (await isPermissionGranted()) return true;

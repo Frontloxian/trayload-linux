@@ -98,8 +98,7 @@ export default function Screenshots() {
       <>
         {error && <p className="error">{error}</p>}
         <p className="muted">
-          No screenshots found yet. Take one in an emulator (each has its own key for it) and it appears here. Trayload
-          only looks inside the "Screenshots" folders of emulators it installed.
+          No screenshots found in Trayload-managed folders. Check your emulator for screenshots stored elsewhere.
         </p>
       </>
     );

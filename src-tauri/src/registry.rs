@@ -36,7 +36,6 @@ pub enum Source {
     /// A fixed official download address. The version is read from the server's Last-Modified date.
     Direct { url: String },
     /// A program the person already has and chooses themselves. Trayload downloads nothing for it.
-    /// Only addons can add one (see addons.rs); a registry file never can.
     Own { homepage: String },
     /// Vendor download page (resolved later by the installer).
     Page {
@@ -145,7 +144,7 @@ fn origin(s: &Source) -> String {
         Source::Forgejo { host, repo, .. } => format!("forgejo:{}/{}", host.to_lowercase(), repo.to_lowercase()),
         Source::Direct { url } => format!("direct:{}", host_of(url)),
         Source::Page { url, .. } => format!("page:{}", host_of(url)),
-        Source::Own { .. } => "own".to_string(),
+        Source::Own { homepage } => format!("own:{homepage}"),
     }
 }
 
@@ -191,7 +190,12 @@ pub fn check_entries(r: &Registry) -> Result<(), String> {
                 }
             }
             Source::Direct { url } => crate::installer::check_host(url)?,
-            Source::Own { .. } => return Err(format!("{} cannot use a program of the person's own choosing", s.id)),
+            Source::Own { homepage } => {
+                let url = reqwest::Url::parse(homepage).map_err(|_| format!("bad homepage for {}", s.id))?;
+                if url.scheme() != "https" || url.host_str().is_none() {
+                    return Err(format!("homepage must be an HTTPS URL for {}", s.id));
+                }
+            }
             Source::Page { url, asset_pattern, fallback_url } => {
                 crate::installer::check_host(url)?;
                 if let Some(f) = fallback_url {
@@ -344,9 +348,11 @@ mod tests {
         assert!(accept_remote(&serde_json::to_string(&extra).unwrap(), 0).is_err());
         // A changed asset pattern is allowed.
         let mut tweak = ok.clone();
-        if let Source::Github { asset_pattern, .. } = &mut tweak.systems[0].source {
-            *asset_pattern = "NewName\\.zip$".into();
-        }
+        let asset_pattern = tweak.systems.iter_mut().find_map(|s| match &mut s.source {
+            Source::Github { asset_pattern, .. } => Some(asset_pattern),
+            _ => None,
+        }).unwrap();
+        *asset_pattern = "NewName\\.AppImage$".into();
         assert!(accept_remote(&serde_json::to_string(&tweak).unwrap(), 0).is_ok());
     }
 

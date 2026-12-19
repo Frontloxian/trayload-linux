@@ -108,7 +108,7 @@ export default function BackupPanel() {
       )}
       {msg && <p className="small">{msg}</p>}
       {err && <p className="error small">{err}</p>}
-      <p className="muted small">Not covered: Vita3K, xemu and experimental emulators. Install a game's save from its emulator if it isn't listed above.</p>
+      <p className="muted small">This Linux release does not back up native emulator data folders; back those up separately.</p>
     </section>
   );
 }

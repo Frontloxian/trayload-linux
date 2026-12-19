@@ -22,8 +22,7 @@ import Screenshots from "./Screenshots";
 import { Dialog, QuickSettings, ShortcutHelp, Welcome } from "./Overlays";
 import { useGamepad, useShortcuts } from "./useInput";
 import { useMusic } from "./useMusic";
-import { useAppUpdate } from "./useAppUpdate";
-import { Notes, WhatsNew, notesFor } from "./Notes";
+import { WhatsNew, notesFor } from "./Notes";
 import { Icon, type IconName } from "./icons";
 import { listen } from "@tauri-apps/api/event";
 import logo from "./assets/trayload-logo-small.svg";
@@ -66,10 +65,8 @@ export default function App() {
   }, []);
   const [libKey, setLibKey] = useState(0);
   const music = useMusic();
-  const appUpdate = useAppUpdate();
   const [version, setVersion] = useState("");
   const [showNotes, setShowNotes] = useState(false);
-  const [showUpdateNotes, setShowUpdateNotes] = useState(false);
   const [updates, setUpdates] = useState<UpdateInfo[]>([]);
   const [welcome, setWelcome] = useState(() => {
     try {
@@ -313,41 +310,6 @@ export default function App() {
           <p className="page-sub">{subtitle}</p>
         </header>
 
-        {appUpdate.showBanner && (
-          <div className="update-banner" role="status">
-            <div className="update-text">
-              <strong>
-                {appUpdate.state === "installing"
-                  ? "Installing the update…"
-                  : `Trayload ${appUpdate.version} is available`}
-              </strong>
-              <span className="muted small">
-                {appUpdate.state === "installing"
-                  ? " Trayload will restart when it is done."
-                  : " You are on " + (version || "an older version") + "."}
-              </span>
-            </div>
-            {appUpdate.state !== "installing" && (
-              <div className="row">
-                {appUpdate.notes && (
-                  <button className="btn" onClick={() => setShowUpdateNotes(true)}>
-                    What's new
-                  </button>
-                )}
-                <button className="btn primary" onClick={() => void appUpdate.install()}>
-                  Install and restart
-                </button>
-                <button className="btn" onClick={appUpdate.later}>
-                  Later
-                </button>
-                <button className="link small" onClick={appUpdate.skip}>
-                  Skip this version
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
         {error && <p className="error">{error}</p>}
 
         <ErrorBoundary resetKey={page}>
@@ -392,7 +354,7 @@ export default function App() {
         ) : page === "about" ? (
           <About version={version} registry={registry} />
         ) : page === "settings" ? (
-          <Settings music={music} appUpdate={appUpdate} onWhatsNew={() => setShowNotes(true)} />
+          <Settings music={music} onWhatsNew={() => setShowNotes(true)} />
         ) : null}
         </ErrorBoundary>
       </main>
@@ -406,16 +368,6 @@ export default function App() {
         />
       )}
       {showNotes && version && <WhatsNew version={version} onClose={() => setShowNotes(false)} />}
-      {showUpdateNotes && (
-        <Dialog title={`Trayload ${appUpdate.version}`} onClose={() => setShowUpdateNotes(false)} wide>
-          <Notes markdown={appUpdate.notes ?? ""} />
-          <div className="row">
-            <button className="btn primary" onClick={() => setShowUpdateNotes(false)}>
-              Close
-            </button>
-          </div>
-        </Dialog>
-      )}
       {legacy && (
         <Dialog
           title="RetroArch is no longer used"

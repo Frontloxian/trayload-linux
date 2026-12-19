@@ -2,6 +2,7 @@
 //! Trayload only looks inside folders named like "Screenshots" or "snaps" in each emulator's own
 //! folder, and it only ever reads image files there. Nothing is copied, changed or deleted.
 
+use tauri_plugin_opener::OpenerExt;
 use crate::{backup, installer, registry};
 use serde::Serialize;
 use std::{
@@ -229,28 +230,13 @@ pub async fn get_screenshot(app: AppHandle, key: String, rel: String) -> Result<
     .map_err(|e| e.to_string())?
 }
 
-/// Opens Explorer with the picture selected.
+/// Opens the picture's folder in the file manager.
 #[tauri::command]
 pub fn show_screenshot(app: AppHandle, key: String, rel: String) -> Result<(), String> {
     let base = find_base(&app, &key)?;
     let path = resolve(&base, &rel)?;
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        std::process::Command::new("explorer")
-            .raw_arg(format!("/select,\"{}\"", path.display()))
-            .spawn()
-            .map_err(|e| format!("could not open Explorer: {e}"))?;
-    }
-    #[cfg(not(windows))]
-    {
-        let dir = path.parent().unwrap_or(&base);
-        std::process::Command::new("explorer")
-            .arg(dir)
-            .spawn()
-            .map_err(|e| format!("could not open the folder: {e}"))?;
-    }
-    Ok(())
+    let dir = path.parent().unwrap_or(&base);
+    app.opener().open_path(dir.to_string_lossy().into_owned(), None::<&str>).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

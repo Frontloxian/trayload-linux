@@ -3,6 +3,7 @@
 //! own data folder. Before any restore, Trayload takes a safety copy of what it is about to replace.
 //! Restoring only copies files back; it never deletes anything from the emulator's folder.
 
+use tauri_plugin_opener::OpenerExt;
 use crate::backup::{self, Source};
 use serde::Serialize;
 use std::{
@@ -245,7 +246,7 @@ pub fn snapshot_delete(app: AppHandle, key: String, id: String) -> Result<(), St
     Ok(())
 }
 
-/// Opens the emulator's own folder ("emulator") or its snapshots folder ("snapshots") in Explorer.
+/// Opens the emulator's own folder ("emulator") or its snapshots folder ("snapshots") in the file manager.
 #[tauri::command]
 pub fn open_saves_folder(app: AppHandle, key: String, which: String) -> Result<(), String> {
     let s = find_source(&app, &key)?;
@@ -256,10 +257,7 @@ pub fn open_saves_folder(app: AppHandle, key: String, which: String) -> Result<(
     };
     fs::create_dir_all(&folder)
         .map_err(|e| format!("could not create {}: {e}", folder.display()))?;
-    std::process::Command::new("explorer")
-        .arg(&folder)
-        .spawn()
-        .map_err(|e| format!("could not open Explorer: {e}"))?;
+    app.opener().open_path((&folder).to_string_lossy().into_owned(), None::<&str>).map_err(|e| e.to_string())?;
     Ok(())
 }
 

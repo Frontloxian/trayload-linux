@@ -3,6 +3,7 @@
 //! ({"name": "...", "author": "..."}). The player lives in the frontend; this file lists packs,
 //! hands over one track at a time, and manages the folders.
 
+use tauri_plugin_opener::OpenerExt;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::{Deserialize, Serialize};
 use std::{fs, path::{Path, PathBuf}};
@@ -181,10 +182,7 @@ pub fn get_track(app: AppHandle, pack: String, file: String) -> Result<String, S
 #[tauri::command]
 pub fn open_music_folder(app: AppHandle) -> Result<(), String> {
     let root = music_dir(&app)?;
-    std::process::Command::new("explorer")
-        .arg(&root)
-        .spawn()
-        .map_err(|e| format!("could not open Explorer: {e}"))?;
+    app.opener().open_path((&root).to_string_lossy().into_owned(), None::<&str>).map_err(|e| e.to_string())?;
     Ok(())
 }
 

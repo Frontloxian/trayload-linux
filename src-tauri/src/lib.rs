@@ -9,6 +9,7 @@ mod installer;
 mod launcher;
 mod legacy;
 mod library;
+mod linux;
 mod music;
 mod news;
 mod setup;
@@ -33,8 +34,6 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_notification::init())
         .manage(games::CopyState::default())
         .manage(verify::VerifyState::default())
@@ -124,7 +123,6 @@ pub fn run() {
             news::get_news,
             news::open_news_link,
             setup::check_setup,
-            setup::open_setup_folder,
             games::get_games_folder,
             games::set_games_folder,
             games::open_games_folder,

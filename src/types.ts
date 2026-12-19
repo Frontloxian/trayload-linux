@@ -2,7 +2,8 @@ export type Source =
   | { type: "github"; repo: string; assetPattern: string }
   | { type: "page"; url: string; assetPattern?: string | null }
   | { type: "forgejo"; host: string; repo: string; assetPattern: string }
-  | { type: "direct"; url: string };
+  | { type: "direct"; url: string }
+  | { type: "own"; homepage: string };
 
 export interface System {
   id: string;
@@ -96,8 +97,6 @@ export interface GameDetails {
 export interface SetupItemStatus {
   label: string;
   required: boolean;
-  found: boolean;
-  matched: string | null;
   note: string | null;
 }
 
@@ -137,10 +136,7 @@ export interface SystemSetup {
   systemName: string;
   emulator: string;
   installed: boolean;
-  installable: boolean;
-  state: "none" | "notinstalled" | "needs" | "ready";
   intro: string | null;
-  folder: string | null;
   items: SetupItemStatus[];
 }
 

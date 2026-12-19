@@ -154,7 +154,6 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
     try {
       const picked = await open({
         multiple: false,
-        filters: [{ name: "Program", extensions: ["exe"] }],
         title: `Choose ${e.name}`,
       });
       if (typeof picked !== "string") return;
@@ -168,7 +167,7 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
 
   async function uninstall(e: EmulatorEntry) {
     const ok = e.own || window.confirm(
-      `Remove ${e.name}?\n\nThis deletes its whole folder, including any saves and settings stored there.`,
+      `Remove ${e.name}?\n\nThis removes the downloaded emulator. It does not remove data the emulator keeps elsewhere.`,
     );
     if (!ok) return;
     setErr(e.id, null);
@@ -204,7 +203,7 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
         <button className="btn primary" disabled={!!bulk || candidates.length === 0} onClick={openInstallAll}>
           Install all…
         </button>
-        {candidates.length === 0 && items.length > 0 && <span className="muted small">Everything is installed.</span>}
+        {candidates.length === 0 && items.length > 0 && <span className="muted small">No managed downloads are available.</span>}
       </div>
       <label className="toggle">
         <input type="checkbox" checked={showExp} onChange={(e) => toggleExp(e.target.checked)} /> Show experimental
@@ -225,7 +224,7 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
                   <strong>{e.name}</strong>
                   <div className="muted small">
                     {e.systems.join(", ")}{" "}
-                    {e.own && <span className="pill muted">From an addon</span>}{" "}
+                    {e.own && <span className="pill muted">Local program</span>}{" "}
                     {e.tier === "experimental" && <span className="pill purple">Experimental</span>}
                   </div>
                 </div>
@@ -235,7 +234,7 @@ export default function Emulators({ updates, onChanged }: { updates: UpdateInfo[
                       {p.stage === "downloading"
                         ? `Downloading ${mb(p.downloaded)}${p.total ? " / " + mb(p.total) : ""} MB`
                         : p.stage === "extracting"
-                          ? "Extracting…"
+                          ? "Installing…"
                           : "Looking up latest version…"}
                     </span>
                   ) : e.installed ? (
