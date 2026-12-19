@@ -602,7 +602,7 @@
       "source": {
         "type": "github",
         "repo": "xemu-project/xemu",
-        "assetPattern": "^xemu-[0-9].*-x86_64\\.AppImage$"
+        "assetPattern": "^xemu-[0-9]+(?:\\.[0-9]+){2}-x86_64\\.AppImage$"
       },
       "exts": [
         "iso"
@@ -610,7 +610,7 @@
       "artRepos": [
         "Microsoft_-_Xbox"
       ],
-      "exePattern": "^xemu-[0-9].*-x86_64\\.AppImage$",
+      "exePattern": "^xemu-[0-9]+(?:\\.[0-9]+){2}-x86_64\\.AppImage$",
       "launchArgs": [
         "-dvd_path",
         "{rom}"
